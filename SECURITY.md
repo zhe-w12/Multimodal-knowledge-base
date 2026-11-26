@@ -10,9 +10,9 @@ Include the affected version or commit, impact, reproduction steps, and a sugges
 
 ## Handling sensitive data
 
-- Never commit API keys, passwords, session secrets, `.env` files, local databases, or private learning materials.
+- Never commit API keys, passwords, session secrets, `.env` files, local databases, or private documents and data.
 - If a credential is accidentally exposed, revoke or rotate it with the provider immediately, then remove the exposed value from the repository history as appropriate.
-- Documents may be sent to configured third-party model providers for embedding, reranking, visual analysis, or answer generation. Review provider data policies before uploading sensitive content.
+- Documents may be sent to configured third-party model providers for embedding, reranking, visual analysis, or answer generation. Review provider data policies before uploading sensitive or private materials.
 
 ## 简体中文
 
@@ -24,6 +24,6 @@ Include the affected version or commit, impact, reproduction steps, and a sugges
 
 ### 敏感数据处理
 
-- 不要提交 API Key、密码、会话密钥、`.env` 文件、本地数据库或私人学习资料。
+- 不要提交 API Key、密码、会话密钥、`.env` 文件、本地数据库或私人文档和数据。
 - 如果凭据意外公开，请立即联系服务商撤销或轮换，并根据需要清理仓库历史中的泄露值。
-- 文档可能会发送给已配置的第三方模型服务，用于向量化、重排、视觉分析或生成回答。上传敏感内容前，请先查看服务商的数据政策。
+- 文档可能会发送给已配置的第三方模型服务，用于向量化、重排、视觉分析或生成回答。上传敏感或私人资料前，请先查看服务商的数据政策。

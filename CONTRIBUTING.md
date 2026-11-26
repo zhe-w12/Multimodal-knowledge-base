@@ -7,7 +7,7 @@ Thanks for taking the time to contribute. Please keep changes focused and descri
 ## Before submitting
 
 - Check that the change matches the behavior and security boundaries documented in the README.
-- Add or update tests when changing backend behavior. Do not include private course materials, uploaded documents, credentials, local databases, or generated runtime files.
+- Add or update tests when changing backend behavior. Do not include sensitive or private materials, uploaded documents, credentials, local databases, or generated runtime files.
 - Keep the English README and its Simplified Chinese translation in sync when changing project setup or user-facing behavior.
 - For Python changes, use Python 3.11 and run `pytest -q`.
 - For frontend changes, run `npm ci` and `npm run build` from `frontend/`.
@@ -24,7 +24,7 @@ Follow the setup steps in [README.md](README.md). Keep local secrets in `.env`; 
 ### 提交前
 
 - 确认改动符合 README 中记录的行为和安全边界。
-- 修改后端行为时，补充或更新测试。不要提交私人课程资料、上传文档、凭据、本地数据库或运行时生成文件。
+- 修改后端行为时，补充或更新测试。不要提交敏感或私人资料、上传文档、凭据、本地数据库或运行时生成文件。
 - 修改项目安装方式或用户可见行为时，请同步更新英文 README 和简体中文译本。
 - Python 改动请使用 Python 3.11，并运行 `pytest -q`。
 - 前端改动请在 `frontend/` 目录运行 `npm ci` 和 `npm run build`。

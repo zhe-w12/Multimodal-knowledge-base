@@ -1,13 +1,14 @@
-# Multimodal Knowledge Base
+# Multimodal RAG Knowledge Base
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white) [![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-> An education-focused multimodal knowledge base for course materials. It combines document and image ingestion, hybrid retrieval, and a tool-using RAG agent in a FastAPI service with a React interface.
+> A general-purpose multimodal RAG system for turning documents and images into searchable, source-grounded answers.
 
 ## Table of contents
 
+- [Overview](#overview)
 - [Features](#features)
 - [How it works](#how-it-works)
 - [Requirements](#requirements)
@@ -18,6 +19,14 @@
 - [Security and privacy](#security-and-privacy)
 - [Limitations](#limitations)
 - [License](#license)
+
+## Overview
+
+This repository provides an end-to-end retrieval-augmented generation (RAG) application for building searchable knowledge bases from documents and images. It is domain-agnostic and can be used with technical documentation, product manuals, reports, research papers, policies, learning resources, and other collections.
+
+During ingestion, the backend extracts document structure and tables, applies OCR to scanned pages and images, and can add visual descriptions for diagrams. It combines this information into searchable chunks while retaining source metadata, so answers can point back to the material they came from.
+
+At query time, hybrid retrieval combines keyword and dense-vector search, then fuses, diversifies, and reranks results. A tool-using agent can search the active workspace, read evidence retrieved for the current request, or ask the user for missing information; it cannot browse arbitrary file paths. FastAPI exposes the service and streaming API, while the React application provides accounts, workspaces, conversations, and document management.
 
 ## Features
 
