@@ -8,4 +8,4 @@ The image installs PaddleX's OCR extra and the PaddleOCR package without its unr
 
 The API listens on `127.0.0.1:8012` and uses the campus Milvus endpoint `127.0.0.1:19532`, the campus model proxy at `127.0.0.1:8011`, the campus gateway at `127.0.0.1:8010`, and the existing OCR service at `127.0.0.1:5100`. Host networking is required because those internal services bind to loopback. The API itself remains loopback-only and Compose publishes no public port.
 
-The server unit is `campus-agent-rag-api.service`. Deploy code with `git pull --ff-only origin main`, build the image, then switch that unit from the previous shared Python process to this Compose service. Keep the runtime knowledge file, attachment directory, auth state, and logs in their server data paths.
+The server unit is `campus-agent-rag-api.service`. Deploy code with `git pull --ff-only origin main`, run `docker compose -f /Multimodal-knowledge-base/deploy/campus-rag/compose.yml build`, then restart the unit. Keep the runtime knowledge file, attachment directory, auth state, and logs in their server data paths.
