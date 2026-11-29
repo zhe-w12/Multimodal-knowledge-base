@@ -18,7 +18,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY deploy/campus-rag/requirements.txt /app/requirements.txt
 ARG PIP_INDEX_URL=https://pypi.org/simple
 RUN python -m pip install --no-cache-dir --upgrade pip setuptools==81.0.0 \
-    && python -m pip install --no-cache-dir --index-url "$PIP_INDEX_URL" -r /app/requirements.txt
+    && python -m pip install --no-cache-dir --index-url "$PIP_INDEX_URL" -r /app/requirements.txt \
+    && python -m pip install --no-cache-dir --index-url "$PIP_INDEX_URL" --no-deps paddleocr==3.0.0
 
 COPY campus_rag /app/campus_rag
 
