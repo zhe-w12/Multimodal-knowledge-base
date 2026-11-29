@@ -20,6 +20,7 @@ services:
       MILVUS_ENDPOINT: http://127.0.0.1:19532
       MILVUS_COLLECTION_NAME: campus_agent_policy_qwen3_embedding_4b
       PYTHONUNBUFFERED: "1"
+      RAG_CORS_ORIGINS: http://129.153.206.96:3001
       RAG_DEBUG_LOG_PATH: /xiaoxiaozhi/agent-rag/logs/rag.jsonl
       RAG_KB_PATHS: /xiaoxiaozhi/agent-rag/data/runtime_knowledge_base.jsonl
       RAG_KB_RUNTIME_PATH: /xiaoxiaozhi/agent-rag/data/runtime_knowledge_base.jsonl
