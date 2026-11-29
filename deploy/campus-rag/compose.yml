@@ -1,0 +1,46 @@
+name: campus-student-rag
+
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: deploy/campus-rag/Dockerfile
+    image: campus-student-rag-api:isolated
+    container_name: campus-student-rag-api
+    network_mode: host
+    init: true
+    read_only: true
+    env_file:
+      - /etc/campus-agent-rag.env
+    environment:
+      AUTH_DATA_DIR: /xiaoxiaozhi/agent-rag/data/auth
+      AUTH_DATABASE_URL: sqlite:////xiaoxiaozhi/agent-rag/data/auth/auth.sqlite3
+      AUTH_SECRET_PEPPER_FILE: /xiaoxiaozhi/agent-rag/data/auth/invite.key
+      HOME: /xiaoxiaozhi/agent-rag/data/home
+      MILVUS_ENDPOINT: http://127.0.0.1:19532
+      MILVUS_COLLECTION_NAME: campus_agent_policy_qwen3_embedding_4b
+      PYTHONUNBUFFERED: "1"
+      RAG_DEBUG_LOG_PATH: /xiaoxiaozhi/agent-rag/logs/rag.jsonl
+      RAG_KB_PATHS: /xiaoxiaozhi/agent-rag/data/runtime_knowledge_base.jsonl
+      RAG_KB_RUNTIME_PATH: /xiaoxiaozhi/agent-rag/data/runtime_knowledge_base.jsonl
+    volumes:
+      - /xiaoxiaozhi/agent-rag/data:/xiaoxiaozhi/agent-rag/data
+      - /xiaoxiaozhi/agent-rag/data/document_files:/app/tmp/document_files
+      - /xiaoxiaozhi/agent-rag/logs:/xiaoxiaozhi/agent-rag/logs
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=256m
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:8012/health', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 45s

@@ -1,0 +1,6 @@
+**
+!campus_rag/
+!campus_rag/**
+!deploy/
+!deploy/campus-rag/
+!deploy/campus-rag/requirements.txt

@@ -1,0 +1,16 @@
+[Unit]
+Description=Campus Student Knowledge RAG API (isolated container)
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/Multimodal-knowledge-base
+ExecStart=/usr/bin/docker compose -f /Multimodal-knowledge-base/deploy/campus-rag/compose.yml up -d --build
+ExecStop=/usr/bin/docker compose -f /Multimodal-knowledge-base/deploy/campus-rag/compose.yml down
+TimeoutStartSec=0
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target

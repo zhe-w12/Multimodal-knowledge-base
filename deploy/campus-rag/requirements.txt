@@ -1,0 +1,17 @@
+setuptools==81.0.0
+fastapi==0.136.3
+uvicorn[standard]==0.54.0
+pymilvus==2.6.18
+PyMuPDF==1.28.2
+unstructured[docx,pptx,pdf]==0.16.0
+paddleocr==3.0.0
+paddlepaddle==3.0.0
+Pillow==10.0.0
+numpy==1.26.0
+python-docx==1.2.0
+python-pptx==1.0.2
+python-multipart==0.0.9
+langchain==1.4.10
+langchain-openai==1.7.4
+SQLAlchemy==2.0.0
+argon2-cffi==25.1.0
