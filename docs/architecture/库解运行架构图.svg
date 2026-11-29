@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">库解校园知识库运行架构图</title>
+  <desc id="desc">展示浏览器、Nginx、FastAPI、模型服务和 Milvus 的生产运行链路。</desc>
+  <defs>
+    <linearGradient id="page" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f5f0ff"/>
+      <stop offset="0.52" stop-color="#fffefe"/>
+      <stop offset="1" stop-color="#fff1e7"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6848e8"/>
+      <stop offset="1" stop-color="#4b2dbd"/>
+    </linearGradient>
+    <linearGradient id="lavender" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f4f0ff"/>
+      <stop offset="1" stop-color="#fbf9ff"/>
+    </linearGradient>
+    <linearGradient id="peach" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff5ed"/>
+      <stop offset="1" stop-color="#fffaf7"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="9" stdDeviation="16" flood-color="#45328b" flood-opacity="0.09"/>
+    </filter>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#45328b" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#6244d5"/>
+    </marker>
+    <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#ed9867"/>
+    </marker>
+    <style>
+      text { font-family: "Microsoft YaHei", "Noto Sans CJK SC", "PingFang SC", sans-serif; fill: #251b45; }
+      .muted { fill: #77718e; }
+      .purpleText { fill: #5838cb; }
+      .tiny { font-size: 12px; }
+      .small { font-size: 14px; }
+      .body { font-size: 16px; }
+      .label { font-size: 18px; font-weight: 700; }
+      .title { font-size: 34px; font-weight: 750; letter-spacing: .2px; }
+      .card { fill: #fff; stroke: #e9e3f4; stroke-width: 1.3; }
+      .line { stroke: #e9e3f4; stroke-width: 1.2; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#page)"/>
+  <circle cx="92" cy="94" r="180" fill="#e9e1ff" opacity=".27"/>
+  <circle cx="1518" cy="895" r="220" fill="#ffe2cf" opacity=".25"/>
+  <rect x="34" y="28" width="1532" height="944" rx="36" fill="#fff" fill-opacity=".92" stroke="#ece6f3" stroke-width="1.4" filter="url(#shadow)"/>
+
+  <!-- Brand and heading -->
+  <g transform="translate(88 72)">
+    <path d="M5 40 11 8q1-5 7-5h5q6 0 5 6l-5 31z" fill="#5838d1"/>
+    <path d="m24 20 25-17-2 11-18 12 23 13H34L19 30z" fill="#6243d7"/>
+    <path d="m39 10 12-8-2 10-12 7z" fill="#f19a69"/>
+  </g>
+  <text x="150" y="91" font-size="19" font-weight="750" fill="#321c82">库解</text>
+  <text x="205" y="91" font-size="12" letter-spacing="1.7" class="muted">CAMPUS KNOWLEDGE</text>
+  <text x="88" y="151" class="title">校园知识库 · 运行架构图</text>
+  <text x="90" y="184" font-size="16" class="muted">浏览器入口、账号 API、模型调用与向量检索的生产链路</text>
+
+  <line x1="88" y1="215" x2="1512" y2="215" class="line"/>
+
+  <!-- Section heading -->
+  <text x="90" y="251" font-size="15" font-weight="700" class="purpleText" letter-spacing=".8">服务拓扑</text>
+  <text x="188" y="251" font-size="13" class="muted">入口流量与后端依赖</text>
+  <line x1="1245" y1="232" x2="1293" y2="232" fill="none" stroke="#6244d5" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="1305" y="237" font-size="12" class="muted">箭头表示调用方向 · 响应沿原路返回</text>
+
+  <!-- Connection paths, drawn behind nodes -->
+  <path d="M321 428 H388" fill="none" stroke="#6244d5" stroke-width="2.8" marker-end="url(#arrow)"/>
+  <path d="M321 493 H388" fill="none" stroke="#ed9867" stroke-width="2.8" marker-end="url(#arrowOrange)"/>
+  <path d="M671 493 H718" fill="none" stroke="#6244d5" stroke-width="2.8" marker-end="url(#arrow)"/>
+  <path d="M1021 420 H1068" fill="none" stroke="#6244d5" stroke-width="2.8" marker-end="url(#arrow)"/>
+  <path d="M1028 595 H1062" fill="none" stroke="#ed9867" stroke-width="2.8" marker-end="url(#arrowOrange)"/>
+
+  <!-- Client -->
+  <g filter="url(#softShadow)">
+    <rect x="88" y="270" width="232" height="380" rx="24" class="card"/>
+    <circle cx="126" cy="310" r="22" fill="url(#lavender)" stroke="#e7defb"/>
+    <rect x="115" y="302" width="22" height="16" rx="3" fill="none" stroke="#6042d3" stroke-width="1.7"/>
+    <line x1="115" y1="307" x2="137" y2="307" stroke="#6042d3" stroke-width="1.4"/>
+    <circle cx="119" cy="304.5" r="1" fill="#ed9867"/>
+    <text x="158" y="315" class="label">用户浏览器</text>
+    <text x="112" y="355" font-size="15" class="muted">库解校园知识库</text>
+    <text x="112" y="383" font-size="14" font-weight="650">129.153.206.96</text>
+    <line x1="112" y1="397" x2="296" y2="397" class="line"/>
+    <rect x="110" y="405" width="190" height="46" rx="13" fill="#f4f0ff"/>
+    <circle cx="130" cy="428" r="5" fill="#6244d5"/>
+    <text x="145" y="434" font-size="14" font-weight="700" class="purpleText">页面交互 · :3001</text>
+    <rect x="110" y="470" width="190" height="46" rx="13" fill="url(#peach)"/>
+    <circle cx="130" cy="493" r="5" fill="#ed9867"/>
+    <text x="145" y="499" font-size="14" font-weight="700" fill="#b76d43">账号 API · :3000</text>
+    <text x="112" y="552" font-size="12" class="muted">凭据模式 · include</text>
+  </g>
+
+  <!-- Nginx ingress -->
+  <g filter="url(#softShadow)">
+    <rect x="390" y="270" width="280" height="380" rx="24" class="card"/>
+    <circle cx="430" cy="311" r="21" fill="#f4f0ff"/>
+    <path d="M420 311h20M430 301v20M423 304l14 14M437 304l-14 14" stroke="#6042d3" stroke-width="1.8" stroke-linecap="round"/>
+    <text x="464" y="317" class="label">Nginx 接入层</text>
+    <text x="416" y="354" font-size="13" class="muted">同一台服务器 · 两个入口</text>
+
+    <rect x="412" y="396" width="236" height="64" rx="14" fill="#f7f4ff" stroke="#ebe5fb"/>
+    <rect x="426" y="408" width="56" height="24" rx="12" fill="#e9e1ff"/>
+    <text x="454" y="425" text-anchor="middle" font-size="12" font-weight="750" class="purpleText">3001</text>
+    <text x="494" y="421" font-size="14" font-weight="700">静态前端</text>
+    <text x="494" y="443" font-size="11.5" class="muted">/frontend/dist</text>
+
+    <rect x="412" y="461" width="236" height="64" rx="14" fill="#fff8f3" stroke="#f5e6db"/>
+    <rect x="426" y="473" width="56" height="24" rx="12" fill="#ffe8d8"/>
+    <text x="454" y="490" text-anchor="middle" font-size="12" font-weight="750" fill="#b76d43">3000</text>
+    <text x="494" y="486" font-size="14" font-weight="700">API 反向代理</text>
+    <text x="494" y="508" font-size="11.5" class="muted">转发到本机 :8012</text>
+    <text x="426" y="544" font-size="11" fill="#96755f">登录会话与业务 API</text>
+
+    <rect x="412" y="562" width="236" height="40" rx="12" fill="#f0fbf6"/>
+    <path d="m429 580 4 4 7-9" fill="none" stroke="#36a77b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="450" y="588" font-size="12" font-weight="650" fill="#318967">CORS 精确允许 :3001</text>
+  </g>
+
+  <!-- FastAPI application -->
+  <g filter="url(#softShadow)">
+    <rect x="720" y="292" width="300" height="316" rx="24" class="card"/>
+    <circle cx="762" cy="334" r="22" fill="#f4f0ff" stroke="#ebe5fb"/>
+    <path d="M751 333h8l4-8 6 17 4-9h7" fill="none" stroke="#6042d3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="798" y="340" class="label">FastAPI 应用</text>
+    <text x="746" y="385" font-size="14" font-weight="650">campus-student-rag-api</text>
+    <text x="746" y="411" font-size="13" class="muted">Docker · host network</text>
+    <rect x="744" y="435" width="252" height="55" rx="14" fill="url(#lavender)" stroke="#ece6fb"/>
+    <text x="762" y="458" font-size="12" class="muted">应用监听</text>
+    <text x="762" y="480" font-size="17" font-weight="750" class="purpleText">127.0.0.1:8012</text>
+    <line x1="746" y1="510" x2="994" y2="510" class="line"/>
+    <text x="746" y="539" font-size="13" class="muted">账号会话 · 检索 · 回答生成</text>
+    <rect x="746" y="554" width="114" height="31" rx="15.5" fill="#effaf5" stroke="#d9f1e7"/>
+    <circle cx="763" cy="569.5" r="4" fill="#46b889"/>
+    <text x="776" y="574" font-size="12" font-weight="650" fill="#318967">health 200</text>
+  </g>
+
+  <!-- Model services -->
+  <g filter="url(#softShadow)">
+    <rect x="1070" y="248" width="430" height="252" rx="24" class="card"/>
+    <circle cx="1110" cy="289" r="21" fill="#f4f0ff"/>
+    <path d="M1101 291c0-6 5-11 11-11s11 5 11 11-5 11-11 11h-8l2-5" fill="none" stroke="#6042d3" stroke-width="1.8" stroke-linejoin="round"/>
+    <circle cx="1108" cy="289" r="1.3" fill="#ed9867"/>
+    <circle cx="1113" cy="289" r="1.3" fill="#6042d3"/>
+    <circle cx="1118" cy="289" r="1.3" fill="#6042d3"/>
+    <text x="1144" y="295" class="label">模型服务</text>
+    <text x="1438" y="294" font-size="11" text-anchor="end" class="muted">API 调用</text>
+
+    <rect x="1092" y="316" width="386" height="48" rx="12" fill="#f7f4ff"/>
+    <rect x="1104" y="328" width="60" height="24" rx="12" fill="#e9e1ff"/>
+    <text x="1134" y="345" text-anchor="middle" font-size="11" font-weight="750" class="purpleText">生成</text>
+    <text x="1177" y="338" font-size="14" font-weight="700">GLM-5.3-Flash</text>
+    <text x="1177" y="355" font-size="11" class="muted">OpenAI 兼容接口</text>
+
+    <rect x="1092" y="374" width="386" height="48" rx="12" fill="#fff8f3"/>
+    <rect x="1104" y="386" width="60" height="24" rx="12" fill="#ffe8d8"/>
+    <text x="1134" y="403" text-anchor="middle" font-size="11" font-weight="750" fill="#b76d43">向量</text>
+    <text x="1177" y="396" font-size="13.5" font-weight="700">Qwen3-Embedding-4B</text>
+    <text x="1177" y="413" font-size="11" class="muted">阿里云百炼</text>
+
+    <rect x="1092" y="432" width="386" height="48" rx="12" fill="#f7f4ff"/>
+    <rect x="1104" y="444" width="60" height="24" rx="12" fill="#e9e1ff"/>
+    <text x="1134" y="461" text-anchor="middle" font-size="11" font-weight="750" class="purpleText">重排</text>
+    <text x="1177" y="454" font-size="13.5" font-weight="700">Qwen3-Reranker-0.6B</text>
+    <text x="1177" y="471" font-size="11" class="muted">阿里云百炼</text>
+  </g>
+
+  <!-- Milvus -->
+  <g filter="url(#softShadow)">
+    <rect x="1070" y="525" width="430" height="208" rx="24" class="card"/>
+    <circle cx="1110" cy="566" r="21" fill="#fff4eb"/>
+    <ellipse cx="1110" cy="558" rx="10" ry="4" fill="none" stroke="#df8855" stroke-width="1.6"/>
+    <path d="M1100 558v15c0 2.3 4.5 4.2 10 4.2s10-1.9 10-4.2v-15M1100 565.5c0 2.3 4.5 4.2 10 4.2s10-1.9 10-4.2" fill="none" stroke="#df8855" stroke-width="1.6"/>
+    <text x="1144" y="572" class="label">Milvus 向量库</text>
+    <rect x="1379" y="548" width="99" height="28" rx="14" fill="#f7f4ff"/>
+    <text x="1428.5" y="567" text-anchor="middle" font-size="11" font-weight="650" class="purpleText">本项目实例</text>
+    <text x="1096" y="610" font-size="13" class="muted">连接地址</text>
+    <text x="1170" y="610" font-size="14" font-weight="700">127.0.0.1:19532</text>
+    <text x="1096" y="638" font-size="13" class="muted">数据库</text>
+    <text x="1170" y="638" font-size="14" font-weight="700">default</text>
+    <text x="1096" y="666" font-size="13" class="muted">集合</text>
+    <text x="1170" y="666" font-size="12.5" font-weight="700">campus_agent_policy_qwen3_embedding_4b</text>
+    <rect x="1094" y="684" width="384" height="31" rx="11" fill="#fff8f3"/>
+    <text x="1110" y="705" font-size="11.5" fill="#a66b48">本机 3 套 Milvus · 本项目集合上次查询为 0 条</text>
+  </g>
+
+  <!-- Flow labels -->
+  <g>
+    <rect x="324" y="398" width="64" height="24" rx="12" fill="#fff" stroke="#ece6f6"/>
+    <text x="356" y="415" text-anchor="middle" font-size="10.5" font-weight="650" class="purpleText">页面</text>
+    <rect x="324" y="463" width="64" height="24" rx="12" fill="#fff" stroke="#f5e6db"/>
+    <text x="356" y="480" text-anchor="middle" font-size="10.5" font-weight="650" fill="#b76d43">API</text>
+    <rect x="674" y="463" width="44" height="24" rx="12" fill="#fff" stroke="#ece6f6"/>
+    <text x="696" y="480" text-anchor="middle" font-size="10.5" font-weight="650" class="purpleText">代理</text>
+    <rect x="1022" y="386" width="44" height="24" rx="12" fill="#fff" stroke="#ece6f6"/>
+    <text x="1044" y="403" text-anchor="middle" font-size="10.5" font-weight="650" class="purpleText">调用</text>
+  </g>
+
+  <!-- Query pipeline -->
+  <g>
+    <rect x="88" y="775" width="1424" height="145" rx="24" fill="url(#lavender)" stroke="#e9e2fa" stroke-width="1.2"/>
+    <text x="116" y="812" font-size="15" font-weight="750" class="purpleText">一次问答的数据路径</text>
+    <text x="1483" y="812" text-anchor="end" font-size="12" class="muted">检索增强生成 · RAG</text>
+
+    <g>
+      <rect x="116" y="835" width="190" height="58" rx="16" fill="#fff" stroke="#ece6f6"/>
+      <circle cx="143" cy="864" r="13" fill="#f0ebff"/><text x="143" y="869" text-anchor="middle" font-size="11" font-weight="750" class="purpleText">1</text>
+      <text x="164" y="869" font-size="14" font-weight="700">提问 / 上传</text>
+
+      <path d="M310 864h35" fill="none" stroke="#6244d5" stroke-width="2.3" marker-end="url(#arrow)"/>
+      <rect x="354" y="835" width="210" height="58" rx="16" fill="#fff" stroke="#ece6f6"/>
+      <circle cx="382" cy="864" r="13" fill="#f0ebff"/><text x="382" y="869" text-anchor="middle" font-size="11" font-weight="750" class="purpleText">2</text>
+      <text x="404" y="869" font-size="14" font-weight="700">Embedding 向量化</text>
+
+      <path d="M568 864h35" fill="none" stroke="#6244d5" stroke-width="2.3" marker-end="url(#arrow)"/>
+      <rect x="612" y="835" width="190" height="58" rx="16" fill="#fff" stroke="#ece6f6"/>
+      <circle cx="640" cy="864" r="13" fill="#fff0e5"/><text x="640" y="869" text-anchor="middle" font-size="11" font-weight="750" fill="#b76d43">3</text>
+      <text x="662" y="869" font-size="14" font-weight="700">Milvus 检索</text>
+
+      <path d="M806 864h35" fill="none" stroke="#6244d5" stroke-width="2.3" marker-end="url(#arrow)"/>
+      <rect x="850" y="835" width="190" height="58" rx="16" fill="#fff" stroke="#ece6f6"/>
+      <circle cx="878" cy="864" r="13" fill="#f0ebff"/><text x="878" y="869" text-anchor="middle" font-size="11" font-weight="750" class="purpleText">4</text>
+      <text x="900" y="869" font-size="14" font-weight="700">候选片段重排</text>
+
+      <path d="M1044 864h35" fill="none" stroke="#6244d5" stroke-width="2.3" marker-end="url(#arrow)"/>
+      <rect x="1088" y="835" width="190" height="58" rx="16" fill="#fff" stroke="#ece6f6"/>
+      <circle cx="1116" cy="864" r="13" fill="#f0ebff"/><text x="1116" y="869" text-anchor="middle" font-size="11" font-weight="750" class="purpleText">5</text>
+      <text x="1138" y="869" font-size="14" font-weight="700">GLM 生成回答</text>
+
+      <path d="M1282 864h35" fill="none" stroke="#ed9867" stroke-width="2.3" marker-end="url(#arrowOrange)"/>
+      <rect x="1326" y="835" width="158" height="58" rx="16" fill="#fff8f3" stroke="#f5e6db"/>
+      <circle cx="1354" cy="864" r="13" fill="#ffe8d8"/><text x="1354" y="869" text-anchor="middle" font-size="11" font-weight="750" fill="#b76d43">6</text>
+      <text x="1376" y="869" font-size="14" font-weight="700">返回答案与来源</text>
+    </g>
+  </g>
+
+  <text x="90" y="950" font-size="12" class="muted">拓扑快照 · 2026 年 11 月 29 日</text>
+  <text x="1510" y="950" text-anchor="end" font-size="12" class="muted">库解 · 让每份资料，都能成为答案</text>
+</svg>
+
