@@ -30,6 +30,13 @@ class CommerceEvidence:
     rows: list[dict[str, Any]] = field(default_factory=list)
 
 
+@dataclass(frozen=True)
+class P02CustomerContext:
+    customer_ref: str
+    conversation_ref: str | None
+    readable_knowledge_workspaces: tuple[str, ...]
+
+
 _EMAIL = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE)
 _CN_MOBILE = re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)")
 

@@ -46,6 +46,7 @@ from manufacturing_rag.adapters.query_optimizer import AdaptiveQueryOptimizer
 from manufacturing_rag.adapters.retriever import HybridRetriever, MilvusHybridRetriever
 from manufacturing_rag.adapters.vector_store import MilvusVectorStore
 from manufacturing_rag.chunking import ETLValidationReport, prepare_chunks
+from manufacturing_rag.customer_service_agent import P02CustomerContext, run_customer_service_agent
 from manufacturing_rag.config import DEFAULT_CONFIG, RAGConfig
 from manufacturing_rag.debug_log import chunks_for_debug, retrieval_results_for_debug, write_debug_log
 from manufacturing_rag.etl import MultimodalETLPipeline
@@ -297,6 +298,11 @@ class AnswerRequest(BaseModel):
     )
     rerank_rules: RerankRuleRequest = Field(default_factory=RerankRuleRequest)
     hallucination_threshold: float = Field(0.75, ge=0.0, le=0.95, description="Minimum confidence required to accept a source-checked answer")
+
+
+class P02CustomerAnswerRequest(BaseModel):
+    question: str = Field(..., min_length=1, max_length=2000)
+    conversation_context: str = Field("", max_length=4000)
 
 
 class KnowledgeBaseReplaceRequest(BaseModel):
@@ -566,6 +572,11 @@ class KnowledgeBaseState:
         )
         self._workspace_pipelines[cache_key] = (self._version, pipeline)
         return pipeline
+
+    def customer_service_pipeline(self, workspace_ids: Iterable[str]) -> ManufacturingRAGPipeline:
+        """Build a strict RAG view from workspaces supplied by trusted customer auth."""
+        with self._lock:
+            return self._workspace_scope_pipeline_locked(workspace_ids, strict_workspace_metadata=True)
 
     def chunks_snapshot(self, workspace_id: Optional[str] = None) -> List[DocumentChunk]:
         with self._lock:
@@ -1527,7 +1538,11 @@ def _legacy_data_endpoint(path: str) -> bool:
     )
 
 
-def create_app(initial_chunks: Optional[Iterable[DocumentChunk]] = None, config: RAGConfig = DEFAULT_CONFIG) -> FastAPI:
+def create_app(
+    initial_chunks: Optional[Iterable[DocumentChunk]] = None,
+    config: RAGConfig = DEFAULT_CONFIG,
+    commerce_provider: Any = None,
+) -> FastAPI:
     kb_state = KnowledgeBaseState(config=config, initial_chunks=initial_chunks)
     document_delete_jobs: Dict[str, Dict[str, Any]] = {}
     document_delete_jobs_lock = RLock()
@@ -1543,6 +1558,7 @@ def create_app(initial_chunks: Optional[Iterable[DocumentChunk]] = None, config:
     app.state.document_delete_jobs_lock = document_delete_jobs_lock
     app.state.workspace_operation_locks = workspace_operation_locks
     app.state.auth_store = None
+    app.state.p02_commerce_provider = commerce_provider
 
     def workspace_operation_lock(workspace_id: str) -> Lock:
         with workspace_operation_locks_lock:
@@ -2058,6 +2074,36 @@ def create_app(initial_chunks: Optional[Iterable[DocumentChunk]] = None, config:
                 raise HTTPException(status_code=401, detail="登录状态已失效，请重新登录")
             if change == "permission_changed":
                 raise HTTPException(status_code=403, detail="资料权限已变更，请重新提问")
+        return response.to_dict()
+
+    @app.post("/p02/customer/answer")
+    async def p02_customer_answer(payload: P02CustomerAnswerRequest, http_request: Request) -> Dict[str, Any]:
+        customer_context = getattr(http_request.state, "p02_customer_context", None)
+        if not isinstance(customer_context, P02CustomerContext):
+            raise HTTPException(status_code=401, detail="客户身份尚未由认证网关验证")
+        if not customer_context.readable_knowledge_workspaces:
+            raise HTTPException(status_code=403, detail="当前客户没有可检索的商品知识范围")
+        commerce_provider = getattr(http_request.app.state, "p02_commerce_provider", None)
+        if commerce_provider is None:
+            raise HTTPException(status_code=503, detail="商品、库存和订单业务接口尚未配置")
+        if not agent_loop_active(config):
+            raise HTTPException(status_code=503, detail="P02 Agent Loop 尚未启用")
+        try:
+            rag_pipeline = kb_state.customer_service_pipeline(customer_context.readable_knowledge_workspaces)
+            response = await run_in_threadpool(
+                run_customer_service_agent,
+                question=payload.question.strip(),
+                conversation_context=payload.conversation_context,
+                customer_ref=customer_context.customer_ref,
+                conversation_ref=customer_context.conversation_ref,
+                knowledge_pipeline=rag_pipeline,
+                commerce_provider=commerce_provider,
+            )
+        except HTTPException:
+            raise
+        except Exception as exc:  # noqa: BLE001 - do not leak provider details to the customer.
+            LOGGER.warning("P02 customer request failed (%s)", type(exc).__name__)
+            raise HTTPException(status_code=503, detail="客服服务暂不可用，请转人工处理") from exc
         return response.to_dict()
 
     @app.post("/answer/stream")
