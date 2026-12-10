@@ -24,6 +24,8 @@
 
 This repository provides an end-to-end retrieval-augmented generation (RAG) application for building searchable knowledge bases from documents and images. It is domain-agnostic and can be used with technical documentation, product manuals, reports, research papers, policies, learning resources, and other collections.
 
+The core knowledge-base pipeline does not assume a particular industry, organization, or document type. The P02 customer-service agent described below is an optional domain-specific integration that uses the shared, workspace-authorized RAG service; its commerce provider is not required for general document ingestion and question answering.
+
 During ingestion, the backend extracts document structure and tables, applies OCR to scanned pages and images, and can add visual descriptions for diagrams. It combines this information into searchable chunks while retaining source metadata, so answers can point back to the material they came from.
 
 At query time, hybrid retrieval combines keyword and dense-vector search, then fuses, diversifies, and reranks results. A tool-using agent can search the active workspace, read evidence retrieved for the current request, or ask the user for missing information; it cannot browse arbitrary file paths. FastAPI exposes the service and streaming API, while the React application provides accounts, workspaces, conversations, and document management.
@@ -107,6 +109,8 @@ python -m uvicorn manufacturing_rag.api:app --host 127.0.0.1 --port 8000 --reloa
 
 The API is available at `http://127.0.0.1:8000`. FastAPI's interactive API reference is at `http://127.0.0.1:8000/docs`, and the health endpoint is `http://127.0.0.1:8000/health`.
 
+After installing the project package with `python -m pip install -e .`, the `knowledge-base` command exposes the document knowledge-base CLI. Run `knowledge-base --help` to see its options. Existing `education-rag` and `manufacturing-rag` command names remain available as compatibility aliases.
+
 ### 3. Start the frontend
 
 In a second terminal:
@@ -122,6 +126,8 @@ Open `http://127.0.0.1:5173`. For a backend on another host or port, set `VITE_A
 ## Configuration and data
 
 `.env.example` lists the main connection settings. Model names, retrieval parameters, and optional services can be adjusted with environment variables; see [`manufacturing_rag/config.py`](manufacturing_rag/config.py) for the supported settings and defaults.
+
+New installations display the shared workspace as **General Knowledge Base**. Existing installations update that display name through the normal account-schema migration while retaining the workspace ID, so existing document ownership and references remain attached.
 
 By default, uploaded knowledge-base data is stored under `tmp/`, and account data and the generated authentication secret are stored under `data/auth/`. These are local runtime data, are excluded from Git, and should be backed up and protected separately. Documents sent for embedding, reranking, visual analysis, or answer generation may be processed by the configured external providers; review their terms and data policies before uploading sensitive material.
 

@@ -34,6 +34,8 @@ Push、PR、Release 和手动触发会运行 P08 工作流，执行后端 pytest
 
 本项目提供一套端到端的检索增强生成（Retrieval-Augmented Generation，RAG）应用，可从文档和图片构建可检索的知识库。它不绑定特定行业或学科，可用于技术文档、产品手册、报告、研究论文、制度文件、学习资料及其他文档集合。
 
+核心知识库链路不预设特定行业、组织或资料类型。下文介绍的 P02 客服 Agent 是使用共享 RAG 服务的可选行业集成；运行通用文档入库和问答不需要配置商品交易 Provider。
+
 本仓库也承载 P02 客服与商品交易 Agent 的首个服务切片：`manufacturing_rag/customer_service_agent.py` 将当前授权 RAG 与只读商品、库存、订单工具组合，并提供购买预览和转人工工具契约。真实商品、库存、订单及转人工 API 尚未配置，需由业务系统适配 `CommerceDataProvider`。订单查询始终绑定调用方解析出的客户身份；购买预览不会创建订单。P02 保留“客服与商品交易 Agent”合并边界，RAG 仍是共享知识能力。
 
 客服入口为 `POST /p02/customer/answer`。上游认证组件必须注入 `request.state.p02_customer_context`，其中包含已验证 `customer_ref`、服务端对话引用和该客户可检索的知识工作区；路由不会从请求正文接受客户 ID。商品/库存/订单适配器尚未配置时，路由返回 503。启用前还需在运行配置中打开 Agent Loop。
@@ -121,6 +123,8 @@ python -m uvicorn manufacturing_rag.api:app --host 127.0.0.1 --port 8000 --reloa
 
 API 地址为 `http://127.0.0.1:8000`。FastAPI 交互式接口文档位于 `http://127.0.0.1:8000/docs`，健康检查接口为 `http://127.0.0.1:8000/health`。
 
+运行 `python -m pip install -e .` 安装项目包后，可使用 `knowledge-base` 命令调用知识库 CLI，并用 `knowledge-base --help` 查看选项。原有 `education-rag` 和 `manufacturing-rag` 命令名仍作为兼容别名保留。
+
 ### 3. 启动前端
 
 在第二个终端中运行：
@@ -136,6 +140,8 @@ npm run dev
 ## 配置与数据
 
 `.env.example` 列出了主要连接配置。模型名称、检索参数和可选服务可通过环境变量调整；支持的配置项和默认值见 [`manufacturing_rag/config.py`](manufacturing_rag/config.py)。
+
+新安装的系统会将共享工作区显示为“通用知识库”。已有系统会在常规账号数据库迁移时更新这个显示名称，并保留原工作区 ID，因此已有资料归属和引用关系继续有效。
 
 默认情况下，知识库上传数据保存在 `tmp/`，账号数据和自动生成的认证密钥保存在 `data/auth/`。这些是本地运行数据，已从 Git 中排除，应单独备份并妥善保护。用于向量化、重排、视觉分析或生成回答的文档内容可能会由已配置的外部服务商处理；上传敏感资料前，请先查看其条款和数据政策。
 
