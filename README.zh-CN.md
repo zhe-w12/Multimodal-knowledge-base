@@ -1,5 +1,11 @@
 # 多模态 RAG 知识库
 
+## P02 与 P08
+
+本仓库承载 P02 客服与商品交易 Agent，并提供共享 RAG 技术能力。`/p02/customer/answer` 要求可信认证网关注入客户身份、会话和可读商品知识工作区；商品、库存和订单事实来自受控业务 Provider，购买工具只生成待确认预览。
+
+Push、PR、Release 和手动触发会运行 P08 工作流，执行后端 pytest 与前端生产构建并归档 Markdown/JUnit 报告。开发阶段默认记录结果；Release、启用仓库变量 `P08_ENFORCE_GATE=true` 或手动开启门禁时，失败、未执行或需复核的测试会阻断发布。CI 报告中的 P08 AI 分析为 `NOT_RUN`，不会把尚未执行的 AI 分析描述成已验收。
+
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white) [![MIT 许可证](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)

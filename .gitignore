@@ -15,6 +15,7 @@ logs/
 run_*.pid
 run_*.log
 .pytest_cache/
+artifacts/
 .ruff_cache/
 .mypy_cache/
 .chrome-*/

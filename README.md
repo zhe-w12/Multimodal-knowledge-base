@@ -142,6 +142,8 @@ npm run build
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidance and [SECURITY.md](SECURITY.md) for private vulnerability reporting.
 
+Pushes, pull requests, releases, and manual runs execute the P08 workflow. It runs the backend test suite and builds the frontend, then archives a Markdown report and JUnit evidence. Development runs report results by default. Releases, the `P08_ENFORCE_GATE=true` repository variable, or the manual gate input block a run unless backend tests and the frontend build pass. The report marks P08 AI analysis as `NOT_RUN` until an analysis service is connected.
+
 ## Security and privacy
 
 Use HTTPS and explicit allowed origins when deploying outside a local development environment. Protect uploaded files, account data, and generated secrets with appropriate access controls and backups. See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
