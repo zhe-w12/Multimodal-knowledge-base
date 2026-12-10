@@ -6,6 +6,7 @@ import base64
 import binascii
 import asyncio
 import hashlib
+import hmac
 import json
 import mimetypes
 import os
@@ -303,6 +304,11 @@ class AnswerRequest(BaseModel):
 class P02CustomerAnswerRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=2000)
     conversation_context: str = Field("", max_length=4000)
+
+
+class InternalRagSearchRequest(BaseModel):
+    workspace_id: str = Field(min_length=1, max_length=128)
+    query: str = Field(min_length=1, max_length=1000)
 
 
 class KnowledgeBaseReplaceRequest(BaseModel):
@@ -2105,6 +2111,73 @@ def create_app(
             LOGGER.warning("P02 customer request failed (%s)", type(exc).__name__)
             raise HTTPException(status_code=503, detail="客服服务暂不可用，请转人工处理") from exc
         return response.to_dict()
+
+    @app.post("/internal/rag/search")
+    async def internal_rag_search(payload: InternalRagSearchRequest, http_request: Request) -> Dict[str, Any]:
+        authorization = http_request.headers.get("authorization", "")
+        scheme, _, presented_token = authorization.partition(" ")
+        if scheme.lower() != "bearer" or not presented_token:
+            raise HTTPException(status_code=401, detail="P02 service identity is required")
+        raw_tokens = os.getenv("P02_RAG_SERVICE_TOKENS_JSON", "").strip()
+        if not raw_tokens:
+            raise HTTPException(status_code=401, detail="P02 service identity is required")
+        try:
+            configured_tokens = json.loads(raw_tokens)
+        except ValueError as error:
+            raise HTTPException(status_code=503, detail="P02 RAG service authentication is misconfigured") from error
+        if not isinstance(configured_tokens, dict):
+            raise HTTPException(status_code=503, detail="P02 RAG service authentication is misconfigured")
+
+        matched_claims = None
+        for configured_token, claims in configured_tokens.items():
+            if (not isinstance(configured_token, str) or len(configured_token) < 32
+                    or not configured_token.isascii() or not isinstance(claims, dict)):
+                raise HTTPException(status_code=503, detail="P02 RAG service authentication is misconfigured")
+            try:
+                is_match = hmac.compare_digest(presented_token, configured_token)
+            except TypeError:
+                is_match = False
+            if is_match:
+                matched_claims = claims
+        if matched_claims is None:
+            raise HTTPException(status_code=401, detail="P02 service identity is required")
+
+        user_id = matched_claims.get("user_id")
+        allowed_workspaces = matched_claims.get("workspace_ids")
+        if (not isinstance(user_id, str) or not user_id or not isinstance(allowed_workspaces, list)
+                or not all(isinstance(value, str) and value for value in allowed_workspaces)):
+            raise HTTPException(status_code=503, detail="P02 RAG service authentication is misconfigured")
+        if payload.workspace_id not in allowed_workspaces:
+            raise HTTPException(status_code=403, detail="P02 service identity cannot query this workspace")
+
+        try:
+            store = _auth_store(http_request)
+            access = await run_in_threadpool(
+                WorkspaceStore(store).get_workspace, user_id, payload.workspace_id,
+            )
+        except WorkspaceNotFound as error:
+            raise HTTPException(status_code=404, detail="Knowledge workspace was not found") from error
+        except WorkspaceForbidden as error:
+            raise HTTPException(status_code=403, detail="P02 service user cannot read this workspace") from error
+        except AuthServiceUnavailable as error:
+            raise HTTPException(status_code=503, detail="P02 workspace authorization is unavailable") from error
+        if not access.get("can_read"):
+            raise HTTPException(status_code=403, detail="P02 service user cannot read this workspace")
+
+        try:
+            pipeline = kb_state.customer_service_pipeline((payload.workspace_id,))
+            results = await run_in_threadpool(pipeline.search_knowledge, payload.query)
+        except Exception as error:  # noqa: BLE001 - do not expose provider or retrieved content to logs.
+            LOGGER.warning("Internal RAG search failed (%s)", type(error).__name__)
+            raise HTTPException(status_code=503, detail="Shared RAG search is temporarily unavailable") from error
+        evidence = [{
+            "evidence_id": result.chunk.id,
+            "title": result.chunk.source or result.chunk.id,
+            "text": result.chunk.text,
+            "source_ref": result.chunk.id,
+            "score": result.score,
+        } for result in results]
+        return {"workspace_id": payload.workspace_id, "evidence": evidence}
 
     @app.post("/answer/stream")
     async def answer_stream(payload: AnswerRequest, http_request: Request) -> StreamingResponse:

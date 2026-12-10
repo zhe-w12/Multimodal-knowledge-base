@@ -4,6 +4,10 @@
 
 本仓库承载 P02 客服与商品交易 Agent，并提供共享 RAG 技术能力。`/p02/customer/answer` 要求可信认证网关注入客户身份、会话和可读商品知识工作区；商品、库存和订单事实来自受控业务 Provider，购买工具只生成待确认预览。
 
+P03 等内部 Agent 可调用 `POST /internal/rag/search` 检索共享知识。P02 从 `P02_RAG_SERVICE_TOKENS_JSON` 将服务令牌固定映射到已有用户 ID 和允许的 workspace IDs；每次查询仍由账号/工作区数据库确认该服务用户拥有 reader 或 admin 权限。未配置令牌、令牌范围不匹配或用户权限撤销时拒绝检索。
+
+P02 客服侧从客户身份解析其可读商品、FAQ 和售后知识空间；P03 销售分析侧从员工身份解析可读销售 SOP、话术和案例空间。两个 Agent 共用此 RAG 检索服务与索引基础，按各自授权范围过滤数据，P03 不另建一套 RAG。
+
 Push、PR、Release 和手动触发会运行 P08 工作流，执行后端 pytest 与前端生产构建并归档 Markdown/JUnit 报告。开发阶段默认记录结果；Release、启用仓库变量 `P08_ENFORCE_GATE=true` 或手动开启门禁时，失败、未执行或需复核的测试会阻断发布。CI 报告中的 P08 AI 分析为 `NOT_RUN`，不会把尚未执行的 AI 分析描述成已验收。
 
 [English](README.md) | [简体中文](README.zh-CN.md)
