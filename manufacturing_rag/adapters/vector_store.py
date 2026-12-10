@@ -335,7 +335,7 @@ class MilvusVectorStore:
         ]
         schema = self._CollectionSchema(
             fields=fields,
-            description="Education-material OCR multimodal RAG chunks",
+            description="Document OCR multimodal RAG chunks",
             enable_dynamic_field=False,
         )
         Collection(

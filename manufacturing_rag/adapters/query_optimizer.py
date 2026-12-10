@@ -136,7 +136,7 @@ class AdaptiveQueryOptimizer:
                     model=model,
                     tools=[],
                     system_prompt=(
-                        "你是教育文档RAG检索查询优化Agent。针对复杂、长句或模糊问题，执行问题改写、"
+                        "你是通用文档知识库检索查询优化Agent。针对复杂、长句或模糊问题，执行问题改写、"
                         "关键点拆解和同义语义增强；保留原问题的限定条件，不引入新事实。"
                         "最后只输出一行适合混合检索的查询文本。"
                     ),
@@ -156,10 +156,6 @@ class AdaptiveQueryOptimizer:
 
 ALLOWED_INTENTS = {
     "document_answer",
-    "course_learning",
-    "assignment_query",
-    "exam_preparation",
-    "campus_policy",
     "chit_chat",
     "unauthorized_query",
     "malicious_attack",
@@ -181,10 +177,15 @@ def assess_query_difficulty(question: str) -> str:
 def normalize_bert_label(label: str) -> str:
     normalized = label.strip().lower().replace("-", "_").replace(" ", "_")
     aliases = {
-        "learning": "course_learning",
-        "assignment": "assignment_query",
-        "exam": "exam_preparation",
-        "policy": "campus_policy",
+        "learning": "document_answer",
+        "assignment": "document_answer",
+        "exam": "document_answer",
+        "policy": "document_answer",
+        "course_learning": "document_answer",
+        "assignment_query": "document_answer",
+        "exam_preparation": "document_answer",
+        "campus_policy": "document_answer",
+        "education_query": "document_answer",
         "chat": "chit_chat",
         "malicious": "malicious_attack",
         "unauthorized": "unauthorized_query",

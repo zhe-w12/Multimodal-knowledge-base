@@ -42,7 +42,7 @@ class RuntimeInfrastructure:
 
     def cache_key(self, question: str, knowledge_version: int) -> str:
         digest = hashlib.sha256(f"{knowledge_version}:{question.strip()}".encode("utf-8")).hexdigest()
-        return f"education-rag:answer:v2:{digest}"
+        return f"knowledge-base:answer:v3:{digest}"
 
     def get_cached_answer(self, question: str, knowledge_version: int) -> Optional[RAGResponse]:
         client = self._redis_client()

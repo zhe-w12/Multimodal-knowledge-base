@@ -531,7 +531,7 @@ class MultimodalETLPipeline:
                             source=str(path),
                             page=slide_number,
                             block_id=f"slide-{slide_number}-image-{image_index}",
-                            doc_type="PPT课件",
+                            doc_type="PPT文档",
                             ingest_format="pptx",
                             context_text=slide_context,
                             mime_type=mimetypes.guess_type(f"image{suffix}")[0] or "image/png",
@@ -554,7 +554,7 @@ class MultimodalETLPipeline:
                             block_id=f"slide-{slide_number}-layout",
                             modality="diagram_layout",
                             metadata={
-                                "doc_type": "PPT课件",
+                                "doc_type": "PPT文档",
                                 "ingest_format": "pptx",
                                 "parser": "python-pptx-layout",
                                 "element_category": "ChartOrDiagram",
@@ -699,7 +699,7 @@ class MultimodalETLPipeline:
                     page=slide_number,
                     block_id=f"slide-{slide_number}-fallback",
                     modality="document_text",
-                    metadata={"doc_type": "PPT课件", "ingest_format": "pptx", "parser": "python-pptx-fallback"},
+                    metadata={"doc_type": "PPT文档", "ingest_format": "pptx", "parser": "python-pptx-fallback"},
                     confidence=0.78,
                     needs_review=True,
                 )
@@ -894,7 +894,7 @@ def suffix_for_mime(mime_type: str) -> str:
 
 def visual_analysis_prompt(category: str, context_text: str = "") -> str:
     prompt = (
-        f"请仔细读取这份教育资料中的{category}，把可确认的信息整理成可检索的文字。"
+        f"请仔细读取这份资料中的{category}，把可确认的信息整理成可检索的文字。"
         "优先转写标题、图内文字、坐标轴、单位、数值、图例、表格行列；"
         "再说明图形中的节点、箭头方向、先后顺序、曲线趋势或变量关系。"
         "不要只写‘有一张图’，不要猜测模糊或看不清的内容；不确定处明确标注。"
@@ -1023,6 +1023,6 @@ def pdf_page_has_vector_content(page: Any) -> bool:
 
 
 def suffix_doc_type(suffix: str) -> str:
-    return {".pdf": "PDF文档", ".doc": "Word文档", ".docx": "Word文档", ".ppt": "PPT课件", ".pptx": "PPT课件"}.get(
-        suffix.lower(), "教育文档"
+    return {".pdf": "PDF文档", ".doc": "Word文档", ".docx": "Word文档", ".ppt": "PPT文档", ".pptx": "PPT文档"}.get(
+        suffix.lower(), "文档"
     )

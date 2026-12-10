@@ -32,7 +32,7 @@ class QwenVLAdapter:
                 return ""
             raise RuntimeError(f"Qwen-VL is enabled but {self.config.vision_api_key_env} is not configured")
         instruction = prompt or (
-            "请提取这张教育资料图片中的图表含义、公式、变量关系和版面结构。"
+            "请提取这张资料图片中的图表含义、公式、变量关系和版面结构。"
             "只描述图片中可确认的信息，不猜测被遮挡或不可读内容。"
         )
         data_url = f"data:{mime_type};base64,{base64.b64encode(image_bytes).decode('ascii')}"

@@ -1,4 +1,4 @@
-"""End-to-end four-model education RAG orchestration."""
+"""End-to-end multimodal document RAG orchestration."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ from manufacturing_rag.security import SafetyGuard
 
 
 class ManufacturingRAGPipeline:
-    """Strict, source-grounded RAG pipeline for education materials."""
+    """Strict, source-grounded RAG pipeline for user-provided materials."""
 
     def __init__(
         self,
@@ -140,7 +140,7 @@ class ManufacturingRAGPipeline:
             response_safety = safety if not safety.allowed else SafetyResult(False, "high", [intent.category], intent.reason)
             return RAGResponse(
                 question=question,
-                answer="该请求未通过学科文档问答安全审核，无法进入检索或生成链路。",
+                answer="该请求未通过知识库问答安全审核，无法进入检索或生成链路。",
                 intent=intent,
                 safety=response_safety,
                 entities=empty_entities,
@@ -429,7 +429,7 @@ class ManufacturingRAGPipeline:
         if not safety.allowed:
             return RAGResponse(
                 question=question,
-                answer="该请求未通过学科文档问答安全审核，无法继续处理。",
+                answer="该请求未通过知识库问答安全审核，无法继续处理。",
                 intent=intent,
                 safety=safety,
                 entities=entities,
@@ -598,8 +598,7 @@ def filter_low_quality_contexts(question: str, contexts):
     if len(contexts) < 2:
         return contexts
     generic_terms = {
-        "文档", "资料", "材料", "答案", "原文", "解析", "学科", "课程", "教材",
-        "讲义", "课件", "知识点", "概念", "主题", "内容", "信息", "什么", "哪些",
+        "文档", "资料", "材料", "答案", "原文", "解析", "知识点", "概念", "主题", "内容", "信息", "什么", "哪些",
         "如何", "怎么", "是否", "这个", "这份",
     }
     topic_terms = [

@@ -14,8 +14,8 @@ from manufacturing_rag.schemas import DEFAULT_WORKSPACE_ID, DocumentChunk, Entit
 
 # Query optimization appends these broad guidance words to improve recall.
 # They are not evidence anchors: using them for the Milvus preflight can make
-# an unrelated active KB look relevant (for example, ``学科文档`` matching a
-# math handout when the user asked about scholarships).
+# an unrelated active KB look relevant (for example, ``文档资料`` matching a
+# record when the user asked about an unrelated topic).
 GENERIC_ANCHOR_TERMS = {
     "文档",
     "资料",
@@ -23,11 +23,6 @@ GENERIC_ANCHOR_TERMS = {
     "答案",
     "原文",
     "解析",
-    "学科",
-    "课程",
-    "教材",
-    "讲义",
-    "课件",
     "知识点",
     "概念",
     "主题",

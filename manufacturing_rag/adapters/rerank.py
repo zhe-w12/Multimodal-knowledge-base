@@ -279,8 +279,6 @@ def answer_pattern_boost(query: str, text: str) -> float:
     if "分为哪" in normalized_query or "哪两种" in normalized_query:
         if "分为" in normalized_text:
             boost += 0.12
-        if "考试" in normalized_text and "考查" in normalized_text:
-            boost += 0.22
     if any(marker in normalized_query for marker in ("包括哪些", "有哪些", "列出", "哪几")):
         if "风险" in normalized_query:
             risk_count = normalized_text.count("风险")

@@ -1,4 +1,4 @@
-"""Command-line entry point for the subject-document RAG MVP."""
+"""Command-line entry point for the document RAG MVP."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from manufacturing_rag.pipeline import ManufacturingRAGPipeline
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Education-document multimodal adaptive RAG CLI")
+    parser = argparse.ArgumentParser(description="Multimodal knowledge-base CLI")
     parser.add_argument("question", help="User question to answer from document-indexed knowledge base")
     parser.add_argument("--kb", action="append", required=True, help="Path to OCR structured JSONL knowledge file")
     parser.add_argument("--json", action="store_true", help="Print full structured response as JSON")

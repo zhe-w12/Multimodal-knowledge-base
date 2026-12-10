@@ -1,4 +1,4 @@
-"""FastAPI service layer for the education RAG pipeline."""
+"""FastAPI service layer for the document RAG pipeline."""
 
 from __future__ import annotations
 
@@ -1555,8 +1555,8 @@ def create_app(
     workspace_operation_locks: Dict[str, Lock] = {}
     workspace_operation_locks_lock = RLock()
     app = FastAPI(
-        title="Education Multimodal RAG API",
-        description="Source-grounded API for education-material multimodal RAG.",
+        title="Multimodal Knowledge Base API",
+        description="Source-grounded API for general-purpose multimodal RAG.",
         version="0.2.0",
     )
     app.state.kb = kb_state
@@ -1969,7 +1969,7 @@ def create_app(
     @app.get("/")
     def root() -> Dict[str, Any]:
         return {
-            "service": "education-rag-api",
+            "service": "knowledge-base-api",
             "health": "/health",
             "answer": "/answer",
             "answer_stream": "/answer/stream",
@@ -1983,7 +1983,7 @@ def create_app(
         agent_mode = agent_loop_active(config)
         return HealthResponse(
             status="ok",
-            service="education-rag-api",
+            service="knowledge-base-api",
             kb_chunk_count=kb_state.chunk_count,
             model_mode=f"{config.llm_provider}:{config.llm_model}",
             embedding_provider=config.embedding_provider,

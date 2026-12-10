@@ -1,4 +1,4 @@
-"""Read-only campus knowledge capabilities exposed to the main Agent."""
+"""Read-only knowledge-base capabilities exposed to the main Agent."""
 
 from __future__ import annotations
 
@@ -117,7 +117,7 @@ def build_knowledge_tools(pipeline: Any, rerank_rules: Dict[str, Any] | None = N
         AgentTool(
             name="search_knowledge",
             description=(
-                "检索当前请求已授权的校园知识库。查询语句由你根据用户目标决定；"
+                "检索当前请求已授权的知识库。查询语句由你根据用户目标决定；"
                 "结果可能为空，也可能只提供部分事实。不会跨越当前工作区权限。"
             ),
             parameters={

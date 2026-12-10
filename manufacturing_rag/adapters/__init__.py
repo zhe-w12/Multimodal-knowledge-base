@@ -1,4 +1,4 @@
-"""Adapters for the education multimodal RAG architecture."""
+"""Adapters for the general-purpose multimodal RAG architecture."""
 
 from manufacturing_rag.adapters.embedding import (
     BGEM3EmbeddingAdapter,

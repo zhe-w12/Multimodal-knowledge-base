@@ -1,1 +1,1 @@
-"""Authentication and identity services for the education RAG application."""
+"""Authentication and identity services for the document RAG application."""
