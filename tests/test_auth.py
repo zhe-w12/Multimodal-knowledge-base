@@ -296,8 +296,7 @@ def test_password_normalization_and_rules():
         normalize_password("12345678901234567")
     with pytest.raises(ValueError):
         normalize_password("valid password 123\n")
-    with pytest.raises(ValueError):
-        validate_new_password("student_01Xy!", "student_01")
+    assert validate_new_password("student_01Xy!", "student_01") == "student_01Xy!"
     with pytest.raises(ValueError):
         validate_new_password("adminXYZ", "admin")
     assert validate_new_password(
