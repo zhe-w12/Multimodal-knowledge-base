@@ -115,7 +115,7 @@ class CampusRAGPipeline:
         conversation_context: str = "",
         rerank_rules: Optional[dict] = None,
         on_token: Optional[Callable[[str], None]] = None,
-        hallucination_threshold: float = 0.75,
+        hallucination_threshold: float = 0.0,
         on_status: Optional[Callable[[str], None]] = None,
         classified_intent: Optional[IntentResult] = None,
         cancel_check: Optional[Callable[[], bool]] = None,
