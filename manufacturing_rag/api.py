@@ -311,6 +311,12 @@ class InternalRagSearchRequest(BaseModel):
     query: str = Field(min_length=1, max_length=1000)
 
 
+class InternalRagIngestRequest(BaseModel):
+    workspace_id: str = Field(min_length=1, max_length=128)
+    source_name: str = Field(min_length=1, max_length=256)
+    content: str = Field(default="", max_length=12_000_000)
+
+
 class KnowledgeBaseReplaceRequest(BaseModel):
     """JSON knowledge-base update payload."""
 
@@ -775,6 +781,71 @@ class KnowledgeBaseState:
         chunks, report = prepare_chunks((DocumentChunk.from_mapping(payload) for payload in payloads), self._config)
         log_chunks_for_ingest(self._config, "kb_chunks_payload", chunks, normalized_mode)
         return self._apply_chunks_locked(chunks, normalized_mode, validation=report, workspace_id=workspace_id)
+
+    def sync_source_jsonl(
+        self,
+        content: str,
+        *,
+        source_name: str,
+        workspace_id: str,
+    ) -> KnowledgeBaseUpdateResponse:
+        """Replace one source and roll the vector index back if persistence fails."""
+        if not source_name.startswith("P01:"):
+            raise HTTPException(status_code=422, detail="Source name must be owned by P01 export")
+        payloads = parse_jsonl_or_array(content, source_name=source_name) if content.strip() else []
+        chunks, report = prepare_chunks(
+            (DocumentChunk.from_mapping(payload) for payload in payloads), self._config,
+        )
+        if any(chunk.source != source_name for chunk in chunks):
+            raise HTTPException(status_code=422, detail="All exported chunks must use the P01 source name")
+        chunks = tag_chunks_for_workspace(chunks, workspace_id)
+        with self._lock:
+            previous_source_chunks = [
+                chunk for chunk in self._chunks
+                if self._chunk_workspace_id(chunk) == workspace_id and chunk.source == source_name
+            ]
+            previous_ids = [chunk.id for chunk in previous_source_chunks]
+            updated_chunks = [
+                chunk for chunk in self._chunks
+                if self._chunk_workspace_id(chunk) != workspace_id or chunk.source != source_name
+            ] + chunks
+            store = None
+            if self._config.vector_store_provider != "memory":
+                store = MilvusVectorStore(config=self._config)
+            try:
+                if store is not None and previous_ids:
+                    store.delete_chunk_ids(previous_ids)
+                if store is not None and chunks:
+                    store.upsert_chunks(chunks)
+                self._persist_runtime_chunks_locked(updated_chunks, strict=True)
+            except Exception:
+                if store is not None:
+                    try:
+                        changed_ids = sorted({chunk.id for chunk in previous_source_chunks + chunks})
+                        if changed_ids:
+                            store.delete_chunk_ids(changed_ids)
+                        if previous_source_chunks:
+                            store.upsert_chunks(previous_source_chunks)
+                    except Exception as rollback_error:  # noqa: BLE001 - preserve the original failure.
+                        LOGGER.error("P01 RAG source rollback failed (%s)", type(rollback_error).__name__)
+                try:
+                    self._persist_runtime_chunks_locked(self._chunks, strict=True)
+                except Exception as rollback_error:  # noqa: BLE001 - preserve the original failure.
+                    LOGGER.error("P01 RAG runtime rollback failed (%s)", type(rollback_error).__name__)
+                raise
+            self._chunks = updated_chunks
+            self._version += 1
+            self._last_validation = report
+            self._invalidate_workspace_pipelines_locked()
+            log_chunks_for_ingest(self._config, "p01_rag_source_synced", chunks, "sync_source")
+            return KnowledgeBaseUpdateResponse(
+                status="ok",
+                mode="sync_source",
+                chunk_count=sum(1 for chunk in self._chunks if self._chunk_workspace_id(chunk) == workspace_id),
+                summary=self.summary_locked(workspace_id),
+                validation=report.to_dict(),
+            )
+
 
     def ingest_pdf(
         self,
@@ -2178,6 +2249,63 @@ def create_app(
             "score": result.score,
         } for result in results]
         return {"workspace_id": payload.workspace_id, "evidence": evidence}
+
+    @app.post("/internal/rag/ingest", response_model=KnowledgeBaseUpdateResponse)
+    async def internal_rag_ingest(payload: InternalRagIngestRequest, http_request: Request) -> KnowledgeBaseUpdateResponse:
+        authorization = http_request.headers.get("authorization", "")
+        scheme, _, presented_token = authorization.partition(" ")
+        if scheme.lower() != "bearer" or not presented_token:
+            raise HTTPException(status_code=401, detail="P02 ingest service identity is required")
+        raw_tokens = os.getenv("P02_RAG_SERVICE_TOKENS_JSON", "").strip()
+        try:
+            configured_tokens = json.loads(raw_tokens)
+        except ValueError as error:
+            raise HTTPException(status_code=503, detail="P02 RAG service authentication is misconfigured") from error
+        if not isinstance(configured_tokens, dict):
+            raise HTTPException(status_code=503, detail="P02 RAG service authentication is misconfigured")
+        matched_claims = next((claims for token, claims in configured_tokens.items()
+                               if isinstance(token, str) and len(token) >= 32 and token.isascii()
+                               and isinstance(claims, dict) and hmac.compare_digest(presented_token, token)), None)
+        if matched_claims is None:
+            raise HTTPException(status_code=401, detail="P02 ingest service identity is invalid")
+        user_id = matched_claims.get("user_id")
+        allowed_workspaces = matched_claims.get("workspace_ids")
+        if (not isinstance(user_id, str) or not user_id or not isinstance(allowed_workspaces, list)
+                or not all(isinstance(value, str) and value for value in allowed_workspaces)):
+            raise HTTPException(status_code=503, detail="P02 ingest service identity is misconfigured")
+        if payload.workspace_id not in allowed_workspaces:
+            raise HTTPException(status_code=403, detail="P02 ingest identity cannot write this workspace")
+        try:
+            store = _auth_store(http_request)
+            access = await run_in_threadpool(
+                WorkspaceStore(store).get_workspace, user_id, payload.workspace_id,
+            )
+        except WorkspaceNotFound as error:
+            raise HTTPException(status_code=404, detail="Knowledge workspace was not found") from error
+        except WorkspaceForbidden as error:
+            raise HTTPException(status_code=403, detail="P02 service user cannot access this workspace") from error
+        except AuthServiceUnavailable as error:
+            raise HTTPException(status_code=503, detail="P02 workspace authorization is unavailable") from error
+        if not access.get("can_manage_content"):
+            raise HTTPException(status_code=403, detail="P02 service user cannot manage workspace content")
+        try:
+            result = await run_in_threadpool(
+                kb_state.sync_source_jsonl,
+                payload.content,
+                source_name=payload.source_name,
+                workspace_id=payload.workspace_id,
+            )
+        except HTTPException:
+            raise
+        except Exception as error:
+            LOGGER.warning("Internal RAG import failed (%s)", type(error).__name__)
+            raise HTTPException(status_code=503, detail="P02 RAG source synchronization failed") from error
+        record_audit_event(user_id, "rag_source_synchronized", "workspace", payload.workspace_id, {
+            "source": safe_document_filename(payload.source_name),
+            "row_count": result.chunk_count,
+            "project": "P01",
+        })
+        return result
 
     @app.post("/answer/stream")
     async def answer_stream(payload: AnswerRequest, http_request: Request) -> StreamingResponse:
