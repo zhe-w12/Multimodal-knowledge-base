@@ -317,6 +317,14 @@ class InternalRagIngestRequest(BaseModel):
     content: str = Field(default="", max_length=12_000_000)
 
 
+class InternalDocumentIngestRequest(BaseModel):
+    workspace_id: str = Field(min_length=1, max_length=128)
+    filename: str = Field(min_length=1, max_length=512)
+    content_base64: str = Field(min_length=1, max_length=14_000_000)
+    max_pages: Optional[int] = Field(None, ge=0, le=1000)
+    render_dpi: Optional[int] = Field(None, ge=72, le=300)
+
+
 class KnowledgeBaseReplaceRequest(BaseModel):
     """JSON knowledge-base update payload."""
 
@@ -2304,6 +2312,66 @@ def create_app(
             "source": safe_document_filename(payload.source_name),
             "row_count": result.chunk_count,
             "project": "P01",
+        })
+        return result
+
+    @app.post("/internal/document/ingest", response_model=KnowledgeBaseUpdateResponse)
+    async def internal_document_ingest(payload: InternalDocumentIngestRequest,
+                                       http_request: Request) -> KnowledgeBaseUpdateResponse:
+        authorization = http_request.headers.get("authorization", "")
+        scheme, _, presented_token = authorization.partition(" ")
+        if scheme.lower() != "bearer" or not presented_token:
+            raise HTTPException(status_code=401, detail="P02 ingest service identity is required")
+        raw_tokens = os.getenv("P02_RAG_SERVICE_TOKENS_JSON", "").strip()
+        try:
+            configured_tokens = json.loads(raw_tokens)
+        except ValueError as error:
+            raise HTTPException(status_code=503, detail="P02 RAG service authentication is misconfigured") from error
+        if not isinstance(configured_tokens, dict):
+            raise HTTPException(status_code=503, detail="P02 RAG service authentication is misconfigured")
+        matched_claims = next((claims for token, claims in configured_tokens.items()
+                               if isinstance(token, str) and len(token) >= 32 and token.isascii()
+                               and isinstance(claims, dict) and hmac.compare_digest(presented_token, token)), None)
+        if matched_claims is None:
+            raise HTTPException(status_code=401, detail="P02 ingest service identity is invalid")
+        user_id = matched_claims.get("user_id")
+        allowed_workspaces = matched_claims.get("workspace_ids")
+        if (not isinstance(user_id, str) or not user_id or not isinstance(allowed_workspaces, list)
+                or not all(isinstance(value, str) and value for value in allowed_workspaces)):
+            raise HTTPException(status_code=503, detail="P02 ingest service identity is misconfigured")
+        if payload.workspace_id not in allowed_workspaces:
+            raise HTTPException(status_code=403, detail="P02 ingest identity cannot write this workspace")
+        try:
+            store = _auth_store(http_request)
+            access = await run_in_threadpool(
+                WorkspaceStore(store).get_workspace, user_id, payload.workspace_id,
+            )
+        except WorkspaceNotFound as error:
+            raise HTTPException(status_code=404, detail="Knowledge workspace was not found") from error
+        except WorkspaceForbidden as error:
+            raise HTTPException(status_code=403, detail="P02 service user cannot access this workspace") from error
+        except AuthServiceUnavailable as error:
+            raise HTTPException(status_code=503, detail="P02 workspace authorization is unavailable") from error
+        if not access.get("can_manage_content"):
+            raise HTTPException(status_code=403, detail="P02 service user cannot manage workspace content")
+        try:
+            result = await run_in_threadpool(
+                kb_state.ingest_document,
+                payload.filename,
+                payload.content_base64,
+                mode="append",
+                max_pages=payload.max_pages,
+                render_dpi=payload.render_dpi,
+                workspace_id=payload.workspace_id,
+            )
+        except HTTPException:
+            raise
+        except Exception as error:
+            LOGGER.warning("Internal document ingest failed (%s)", type(error).__name__)
+            raise HTTPException(status_code=503, detail="P02 document ingestion failed") from error
+        record_audit_event(user_id, "rag_document_ingested", "workspace", payload.workspace_id, {
+            "filename": safe_document_filename(payload.filename),
+            "row_count": result.chunk_count,
         })
         return result
 
