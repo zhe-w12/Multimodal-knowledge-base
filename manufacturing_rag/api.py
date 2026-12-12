@@ -460,7 +460,7 @@ class KnowledgeBaseState:
         rerank_rules: Optional[Dict[str, List[str]]] = None,
         conversation_context: str = "",
         on_token: Optional[Callable[[str], None]] = None,
-        hallucination_threshold: float = 0.75,
+        hallucination_threshold: float = 0.0,
         on_status: Optional[Callable[[str], None]] = None,
         workspace_id: str = DEFAULT_WORKSPACE_ID,
         workspace_ids: Optional[Iterable[str]] = None,
