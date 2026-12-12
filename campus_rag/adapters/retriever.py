@@ -341,13 +341,15 @@ def has_active_lexical_anchor(
     )
     if not terms:
         return False
-    # Prefer a complete 3+ character phrase when one exists. Matching a
-    # two-character substring such as ``事务`` would falsely mark ``事务锁``
-    # as present in an unrelated handbook page.
-    long_terms = [term for term in terms if len(term) >= 3]
-    question_shape = any(marker in query for marker in ("是什么", "什么是", "定义", "有哪些", "包括", "如何", "怎么", "是否"))
-    anchor_terms = terms if not long_terms or question_shape else long_terms
-    return any(term in text for text in searchable_texts for term in anchor_terms)
+    # Accept an exact longer phrase, or two distinct meaningful short terms.
+    # Chinese queries often combine an intent phrase that is absent verbatim
+    # from the source with anchors that are present separately, such as
+    # "学生竞赛认定目录" matching "学生手册" and "学科竞赛".
+    for text in searchable_texts:
+        matched_terms = {term for term in terms if term in text}
+        if any(len(term) >= 3 for term in matched_terms) or len(matched_terms) >= 2:
+            return True
+    return False
 
 
 def document_frequency(token_lists: Iterable[List[str]]) -> Counter[str]:
