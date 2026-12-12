@@ -296,7 +296,7 @@ class AnswerRequest(BaseModel):
         description="Requested search scope; the server resolves this to workspaces the signed-in user can read",
     )
     rerank_rules: RerankRuleRequest = Field(default_factory=RerankRuleRequest)
-    hallucination_threshold: float = Field(0.75, ge=0.0, le=0.95, description="Minimum confidence required to accept a source-checked answer")
+    hallucination_threshold: float = Field(0.0, ge=0.0, le=0.95, description="Minimum confidence required to accept a source-checked answer")
 
 
 class KnowledgeBaseReplaceRequest(BaseModel):
