@@ -2249,13 +2249,28 @@ def create_app(
         except Exception as error:  # noqa: BLE001 - do not expose provider or retrieved content to logs.
             LOGGER.warning("Internal RAG search failed (%s)", type(error).__name__)
             raise HTTPException(status_code=503, detail="Shared RAG search is temporarily unavailable") from error
-        evidence = [{
-            "evidence_id": result.chunk.id,
-            "title": result.chunk.source or result.chunk.id,
-            "text": result.chunk.text,
-            "source_ref": result.chunk.id,
-            "score": result.score,
-        } for result in results]
+        evidence = []
+        for result in results:
+            item = {
+                "evidence_id": result.chunk.id,
+                "title": result.chunk.source or result.chunk.id,
+                "text": result.chunk.text,
+                "source_ref": result.chunk.id,
+                "score": result.score,
+            }
+            metadata = result.chunk.metadata if isinstance(result.chunk.metadata, dict) else {}
+            if metadata.get("source_project") == "P01":
+                provenance = {"source_project": "P01"}
+                for key in ("source_segment_id", "cleaning_batch_id", "segment_index", "window_index"):
+                    value = metadata.get(key)
+                    if isinstance(value, (str, int)) and not isinstance(value, bool):
+                        provenance[key] = value
+                message_ids = metadata.get("source_message_ids")
+                if isinstance(message_ids, list) and all(isinstance(value, str) for value in message_ids):
+                    provenance["source_message_ids"] = message_ids
+                if len(provenance) > 1:
+                    item["provenance"] = provenance
+            evidence.append(item)
         return {"workspace_id": payload.workspace_id, "evidence": evidence}
 
     @app.post("/internal/rag/ingest", response_model=KnowledgeBaseUpdateResponse)
